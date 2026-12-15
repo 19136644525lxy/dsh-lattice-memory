@@ -46,27 +46,15 @@ window.__ModuleLoader__.load({
     const API_UNINSTALL = API + "/uninstall";
     const DISMISS_KEY = "dsh-lattice-memory:onboarding-dismissed";
 
-    // Captured in apply() so components can reach the host directory picker
-    // (the same service the workspace "add folder" flow uses).
-    let slotCtx = null;
-
     async function pickDirectoryDialog() {
-      const ctx = slotCtx;
-      if (!ctx) return null;
       try {
-        if (ctx.uiWorkspace && typeof ctx.uiWorkspace.pickDirectory === "function") {
-          const picked = await ctx.uiWorkspace.pickDirectory();
-          if (typeof picked === "string" && picked.trim() !== "") return picked;
-        }
-      } catch (error) {
-        /* fall through to the remote verb */
-      }
-      try {
-        const remote = ctx.remote && ctx.remote.directoryPicker;
-        if (remote && typeof remote.pick === "function") {
-          const picked = await remote.pick();
-          if (typeof picked === "string" && picked.trim() !== "") return picked;
-        }
+        // Ask the host to open its native directory picker. The browser half
+        // of this plugin cannot read ctx.uiWorkspace/ctx.remote without
+        // declaring them as injected services (DSH 0.3 throws on uninjected
+        // property reads), so the host route is the only reliable path.
+        const body = await postJson(API_PICK_DIRECTORY, {});
+        const picked = body && typeof body.path === "string" ? body.path.trim() : "";
+        if (picked !== "") return picked;
       } catch (error) {
         /* no picker available; the text field stays usable */
       }
@@ -342,21 +330,6 @@ window.__ModuleLoader__.load({
           const pickedFromHost = body && typeof body.path === "string" ? body.path.trim() : "";
           if (pickedFromHost !== "") {
             await apply({ action: "set", path: pickedFromHost });
-            return;
-          }
-          // Browse-only hosts (or a host without the picker service): try the
-          // remote directory picker the web client may expose, guarded because
-          // reading an uninjected service property throws.
-          let picked = "";
-          try {
-            const remote = ctx && ctx.remote;
-            const picker = remote && remote.directoryPicker;
-            if (picker && typeof picker.pick === "function") picked = (await picker.pick()) || "";
-          } catch {
-            picked = "";
-          }
-          if (picked !== "") {
-            await apply({ action: "set", path: picked });
             return;
           }
           const reason = body && body.ok === false && body.message ? body.message : "宿主没有开放目录选择器";
@@ -2759,7 +2732,6 @@ window.__ModuleLoader__.load({
     const inject = ["slots"];
 
     function apply(ctx) {
-      slotCtx = ctx;
       ctx.slots.inject("shell.overlay", () =>
         ctx.slots.register(
           { name: "shell.overlay", id: "lattice-onboarding", order: 40 },

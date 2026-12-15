@@ -100,7 +100,7 @@ export const inject = ["tools"];
 const SECTION_NAME = "dsh-lattice-memory";
 const API_PANEL = "/lattice-panel";
 const PANEL_ENDPOINTS = ["version", "state", "setup", "entries", "entry", "matrix", "export", "import", "compose", "background", "captures", "clear", "delete", "backup", "restore", "pick-directory", "update", "uninstall"];
-const PANEL_VERSION = "0.1.0-m5";
+const PANEL_VERSION = "0.2.0";
 const API_STATE = API_PANEL + "/state";
 const API_SETUP = API_PANEL + "/setup";
 const API_VERSION = API_PANEL + "/version";
@@ -365,9 +365,12 @@ function loadLibrary(config, workspace, toolName) {
 /** The calling agent's workspace directory (sync; used by the prompt section). */
 function workspaceFromContext(context) {
   try {
-    const cwd = context && context.agent && context.agent.session && context.agent.session.header
-      ? context.agent.session.header.cwd
+    // DSH 0.3 AssembleContext exposes `session` directly; older assemblies
+    // exposed `agent.session`. Support both shapes.
+    const session = context
+      ? context.session || (context.agent ? context.agent.session : undefined)
       : undefined;
+    const cwd = session && session.header ? session.header.cwd : undefined;
     return typeof cwd === "string" && cwd.trim() !== "" ? cwd : process.cwd();
   } catch (err) {
     return process.cwd();
@@ -2439,6 +2442,9 @@ function registerPanelRoute(scope, server, config) {
       server.register({
         kind: "prefix",
         path: API_PANEL,
+        // DSH 0.3+ defaults custom routes to auth: "required"; keep the
+        // browser-auth requirement explicit instead of relying on the default.
+        auth: "required",
         handler: async (req, res) => {
           try {
             await handlePanelRequest(scope, config, req, res);
@@ -2492,7 +2498,6 @@ function mountPanelRoutes(ctx, config) {
 }
 
 async function handlePanelRequest(ctx, config, req, res) {
-  if (!fenceGuard(ctx, req, res, config.debug)) return;
   const url = queryOf(req);
   const tail = (url.pathname || "").replace(/\/+$/, "").slice(API_PANEL.length) || "/";
   const method = (req.method || "GET").toUpperCase();

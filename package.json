@@ -1,6 +1,6 @@
 {
   "name": "dsh-lattice-memory",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lattice — cross-project, version-aware project memory for DeepSeek Harness. One shared memory library: entries are Markdown files tagged with project dimensions (versions, loaders, platforms, branches). First-run setup picks the library folder; retrieval (BM25 + CJK bigrams + dimension filtering), resident injection + matrix/gaps, write loop (record/verify/jaccard dedupe/secret scan/lint), projects.json workspace overrides, export/import (JSON, SKILL.md, AGENTS.md) with a full-screen panel, semi-automatic + automatic capture, backup/restore and update checking ship in this version.",
   "type": "module",
   "main": "src/index.js",
@@ -37,7 +37,8 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.2"
   },
   "dsh": {
     "manifestVersion": 1,
@@ -49,8 +50,8 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.5",
-    "@deepseek-ai/dsh-tools": "^0.2.1-rc.1",
-    "@deepseek-ai/schemastery": "~3.18.5"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "~3.20.0"
   }
 }
