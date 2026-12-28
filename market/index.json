@@ -48,15 +48,15 @@
       },
       "versions": [
         {
-          "version": "0.2.0",
-          "publishTimestamp": 1797303048,
+          "version": "0.3.0",
+          "publishTimestamp": 1798464233,
           "source": {
             "type": "git",
             "url": "https://github.com/19136644525lxy/dsh-lattice-memory",
-            "commit": "555dea3ca33275434a3c5c52576e223803a3823d"
+            "commit": "a2890f1a28cf8395cdeff84390227639a1a075a4"
           },
           "engines": {
-            "dsh": "^0.3.0-rc.2"
+            "dsh": "^0.3.0-rc.2 || ^0.4.0-rc.1"
           }
         }
       ]
